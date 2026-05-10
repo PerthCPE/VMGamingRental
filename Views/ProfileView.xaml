@@ -1,0 +1,170 @@
+<UserControl x:Class="VMGamingRental.Views.ProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource BgDeepBrush}">
+        <StackPanel Margin="32,24,32,32">
+
+            <!-- Page Header -->
+            <TextBlock Text="My Profile" FontSize="28" FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,28"/>
+
+            <!-- User Info Card -->
+            <Border Padding="28" CornerRadius="12" Margin="0,0,0,28"
+                    Background="{StaticResource BgCardBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Avatar Circle -->
+                    <Border Width="80" Height="80" CornerRadius="40"
+                            Background="{StaticResource AccentGradient}" Margin="0,0,24,0">
+                        <TextBlock Text="{Binding Username[0]}" FontSize="32" FontWeight="Bold"
+                                   Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Username}" FontSize="22" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock Text="✉  " FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Email}" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📱  " FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Phone}" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Tab Buttons -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <Button Style="{StaticResource SecondaryButton}" Content="📋 Rental History"
+                        Command="{Binding ShowRentalsCommand}" Margin="0,0,12,0"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="💳 Payment History"
+                        Command="{Binding ShowPaymentsCommand}" Margin="0,0,12,0"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="🔒 Change Password"
+                        Command="{Binding ShowChangePasswordCommand}" Margin="0,0,12,0"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="⟳ Refresh"
+                        Command="{Binding RefreshCommand}"/>
+            </StackPanel>
+
+            <!-- Loading -->
+            <TextBlock Text="Loading history..." FontSize="14" HorizontalAlignment="Center"
+                       Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,12"
+                       Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+
+            <!-- Rental History Tab -->
+            <Border Visibility="{Binding SelectedTab, Converter={StaticResource TabVisibility}, ConverterParameter=0}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource AccentCyanBrush}" Margin="0,0,10,0"/>
+                            <TextBlock Text="Rental History" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Style="{StaticResource DarkTextBox}" Text="{Binding SearchQueryRental, UpdateSourceTrigger=PropertyChanged}" 
+                                 Width="300" Padding="12,8" Tag="Search by ID, VM, Package, Status, or Date..." VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <DataGrid Style="{StaticResource DarkDataGrid}"
+                              ItemsSource="{Binding FilteredRentalHistory}"
+                              ColumnHeaderStyle="{StaticResource DarkDataGridColumnHeader}"
+                              CellStyle="{StaticResource DarkDataGridCell}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Rental ID" Binding="{Binding RentalId}" Width="200"/>
+                            <DataGridTextColumn Header="VM Name" Binding="{Binding VmName}" Width="150"/>
+                            <DataGridTextColumn Header="Package" Binding="{Binding PackageName}" Width="120"/>
+                            <DataGridTextColumn Header="Total Price" Binding="{Binding TotalPrice, StringFormat='${0:F2}'}" Width="100"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
+                            <DataGridTextColumn Header="Created" Binding="{Binding CreatedAt, StringFormat='MMM dd, yyyy HH:mm'}" Width="160"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Payment History Tab -->
+            <Border Visibility="{Binding SelectedTab, Converter={StaticResource TabVisibility}, ConverterParameter=1}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource AccentPurpleBrush}" Margin="0,0,10,0"/>
+                            <TextBlock Text="Payment History" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Style="{StaticResource DarkTextBox}" Text="{Binding SearchQueryPayment, UpdateSourceTrigger=PropertyChanged}" 
+                                 Width="300" Padding="12,8" Tag="Search by ID, Method, Rental ID, or Date..." VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <DataGrid Style="{StaticResource DarkDataGrid}"
+                              ItemsSource="{Binding FilteredPaymentHistory}"
+                              ColumnHeaderStyle="{StaticResource DarkDataGridColumnHeader}"
+                              CellStyle="{StaticResource DarkDataGridCell}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Payment ID" Binding="{Binding PaymentId}" Width="240"/>
+                            <DataGridTextColumn Header="Method" Binding="{Binding PaymentMethod}" Width="140"/>
+                            <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat='${0:F2}'}" Width="120"/>
+                            <DataGridTextColumn Header="Date" Binding="{Binding PaymentDate, StringFormat='MMM dd, yyyy HH:mm'}" Width="180"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Change Password Tab -->
+            <Border Visibility="{Binding SelectedTab, Converter={StaticResource TabVisibility}, ConverterParameter=2}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource AccentAmberBrush}" Margin="0,0,10,0"/>
+                        <TextBlock Text="Change Password" FontSize="18" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </StackPanel>
+
+                    <Border Padding="28" CornerRadius="12" Width="600" HorizontalAlignment="Left"
+                            Background="{StaticResource BgCardBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Current Password" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <PasswordBox x:Name="CurrentPwBox" Style="{StaticResource DarkPasswordBox}" Margin="0,0,0,16"/>
+
+                            <TextBlock Text="New Password" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <PasswordBox x:Name="NewPwBox" Style="{StaticResource DarkPasswordBox}" Margin="0,0,0,16"/>
+
+                            <TextBlock Text="Confirm New Password" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <PasswordBox x:Name="ConfirmPwBox" Style="{StaticResource DarkPasswordBox}" Margin="0,0,0,20"/>
+
+                            <!-- Message -->
+                            <TextBlock Text="{Binding PasswordMessage}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#EF4444"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPasswordSuccess}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource AccentGreenBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <Button Style="{StaticResource PrimaryButton}" Content="🔒 Change Password"
+                                    HorizontalAlignment="Left" Padding="24,10"
+                                    x:Name="ChangePasswordBtn" Click="ChangePasswordBtn_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

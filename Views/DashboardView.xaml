@@ -1,0 +1,189 @@
+<UserControl x:Class="VMGamingRental.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:VMGamingRental.Helpers">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource BgDeepBrush}">
+        <StackPanel Margin="32,24,32,32">
+
+            <!-- Page Header -->
+            <Grid Margin="0,0,0,28">
+                <StackPanel>
+                    <TextBlock Text="Dashboard" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Manage your virtual machines and explore packages" FontSize="14"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Button Style="{StaticResource SecondaryButton}" Content="⟳ Refresh" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Command="{Binding RefreshCommand}"/>
+            </Grid>
+
+            <!-- ═══ SECTION: Active VMs ═══ -->
+            <Grid Margin="0,0,0,8">
+                <Border Height="3" VerticalAlignment="Bottom" CornerRadius="2" Opacity="0.3"
+                        Background="{StaticResource AccentGradient}"/>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource AccentCyanBrush}" Margin="0,0,10,0"/>
+                <TextBlock Text="Active Virtual Machines" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+            </StackPanel>
+
+            <!-- Active VM Cards -->
+            <ItemsControl ItemsSource="{Binding ActiveVMs}" Margin="0,0,0,32">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="280" Margin="0,0,16,16" Padding="20" CornerRadius="12"
+                                Background="{StaticResource BgCardBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <TextBlock Text="{Binding VmName}" FontSize="16" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <Border HorizontalAlignment="Right" Padding="8,4" CornerRadius="10"
+                                            Background="{Binding Status, Converter={StaticResource StatusToColor}}">
+                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,0,0,4">
+                                    <Run Text="📦 Package: "/><Run Text="{Binding PackageName, Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </TextBlock>
+                                <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,0,0,4">
+                                    <Run Text="⏱ "/><Run Text="{Binding TimeDisplay, Mode=OneWay}" Foreground="{StaticResource AccentAmberBrush}"/>
+                                </TextBlock>
+                                <Button Style="{StaticResource PrimaryButton}" Content="🖥 Connect"
+                                        Margin="0,12,0,0" Padding="16,10"
+                                        Command="{Binding DataContext.ConnectVMCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{Binding IsActive}"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Empty state for Active VMs -->
+            <TextBlock Text="No active VMs. Rent a package below to get started!"
+                       FontSize="14" Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,0,0,32" FontStyle="Italic">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActiveVMs.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- ═══ SECTION: Available Packages ═══ -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource AccentPurpleBrush}" Margin="0,0,10,0"/>
+                <TextBlock Text="Available Packages" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Packages}" Margin="0,0,0,32">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="260" Margin="0,0,16,16" Padding="20" CornerRadius="12"
+                                Background="{StaticResource BgCardBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <!-- Package Name with accent bar -->
+                                <Border Padding="12,8" CornerRadius="8" Margin="0,0,0,16"
+                                        Background="{StaticResource AccentGradient}">
+                                    <TextBlock Text="{Binding PackageName}" FontSize="16" FontWeight="Bold"
+                                               Foreground="White" HorizontalAlignment="Center"/>
+                                </Border>
+
+                                <!-- Package Image -->
+                                <Image Source="{Binding ImagePath}" Height="140" Margin="0,0,0,16" Stretch="Uniform"/>
+
+                                <!-- Specs -->
+                                <StackPanel Margin="0,0,0,4">
+                                    <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6">
+                                        <Run Text="🔹 CPU: "/><Run Text="{Binding CpuName, Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6">
+                                        <Run Text="🔹 RAM: "/><Run Text="{Binding MaxRam, Mode=OneWay, StringFormat={}{0} GB}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6">
+                                        <Run Text="🔹 Storage: "/><Run Text="{Binding StorageGb, Mode=OneWay, StringFormat={}{0} GB}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6">
+                                        <Run Text="🔹 GPU: "/><Run Text="{Binding Gpu, Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <!-- Price -->
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,8,0,12"/>
+                                <TextBlock HorizontalAlignment="Center" FontSize="20" FontWeight="Bold" Margin="0,0,0,12">
+                                    <Run Text="{Binding PackagePerHour, Mode=OneWay, StringFormat='${0:F2}'}" Foreground="{StaticResource AccentCyanBrush}"/>
+                                    <Run Text="/hr" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </TextBlock>
+
+                                <Button Style="{StaticResource PrimaryButton}" Content="Rent Now"
+                                        HorizontalAlignment="Stretch" Padding="16,10"
+                                        Command="{Binding DataContext.RentPackageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- ═══ SECTION: Game Library ═══ -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource AccentGreenBrush}" Margin="0,0,10,0"/>
+                <TextBlock Text="Game Library" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Games}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="200" Margin="0,0,12,12" Padding="16" CornerRadius="10"
+                                Background="{StaticResource BgCardBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="🎮" FontSize="28" HorizontalAlignment="Center" Margin="0,0,0,8" Foreground="White" FontFamily="Segoe UI Emoji"/>
+                                <TextBlock Text="{Binding GameName}" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <Border Padding="6,3" CornerRadius="6" HorizontalAlignment="Center"
+                                        Margin="0,6,0,4" Background="#20FFFFFF">
+                                    <TextBlock Text="{Binding Genre}" FontSize="11"
+                                               Foreground="{StaticResource AccentCyanBrush}"/>
+                                </Border>
+                                <TextBlock Text="{Binding Developer}" FontSize="11"
+                                           Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Loading Overlay -->
+            <TextBlock Text="Loading..." FontSize="14" HorizontalAlignment="Center"
+                       Foreground="{StaticResource AccentCyanBrush}" Margin="0,20,0,0"
+                       Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

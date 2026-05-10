@@ -1,0 +1,183 @@
+<UserControl x:Class="VMGamingRental.Views.RentalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource BgDeepBrush}">
+        <StackPanel Margin="32,24,32,32" MaxWidth="800">
+
+            <!-- Back Button -->
+            <Button Style="{StaticResource SecondaryButton}" Content="← Back to Dashboard"
+                    HorizontalAlignment="Left" Margin="0,0,0,20"
+                    Command="{Binding GoBackCommand}"/>
+
+            <!-- Page Header -->
+            <TextBlock Text="Rent a Virtual Machine" FontSize="28" FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+            <TextBlock Text="Configure your VM and complete checkout" FontSize="14"
+                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,28"/>
+
+            <!-- Selected Package Summary -->
+            <Border Padding="24" CornerRadius="12" Margin="0,0,0,24"
+                    Background="{StaticResource BgCardBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Selected Package" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding SelectedPackage.PackageName}" FontSize="22" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                        <WrapPanel>
+                            <Border Padding="8,4" CornerRadius="6" Background="#20FFFFFF" Margin="0,0,8,4">
+                                <TextBlock Text="{Binding SelectedPackage.CpuName}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </Border>
+                            <Border Padding="8,4" CornerRadius="6" Background="#20FFFFFF" Margin="0,0,8,4">
+                                <TextBlock Text="{Binding SelectedPackage.MaxRam, StringFormat={}{0} GB RAM}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </Border>
+                            <Border Padding="8,4" CornerRadius="6" Background="#20FFFFFF" Margin="0,0,8,4">
+                                <TextBlock Text="{Binding SelectedPackage.StorageGb, StringFormat={}{0} GB SSD}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </Border>
+                            <Border Padding="8,4" CornerRadius="6" Background="#20FFFFFF" Margin="0,0,8,4">
+                                <TextBlock Text="{Binding SelectedPackage.Gpu}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock FontSize="28" FontWeight="Bold" HorizontalAlignment="Right">
+                            <Run Text="{Binding SelectedPackage.PackagePerHour, Mode=OneWay, StringFormat='${0:F2}'}" Foreground="{StaticResource AccentCyanBrush}"/>
+                        </TextBlock>
+                        <TextBlock Text="per hour" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Duration Selection -->
+            <Border Padding="24" CornerRadius="12" Margin="0,0,0,24"
+                    Background="{StaticResource BgCardBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="RENTAL DURATION &amp; TIMING" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,16"/>
+
+                    <!-- Start Date & Time -->
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <StackPanel>
+                            <TextBlock Text="Start Date" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <DatePicker SelectedDate="{Binding StartDate}" Foreground="Black" Margin="0,0,0,0" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Start Time" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding TimeOptions}" SelectedItem="{Binding StartTime}" 
+                                      Style="{StaticResource DarkComboBox}" MinHeight="36" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                    
+                    <Border Background="#1A3B82F6" BorderBrush="#333B82F6" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,20">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="ℹ" Foreground="{StaticResource AccentCyanBrush}" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Rentals start at the exact hour selected. If you book for a future time, you must wait until that hour begins to use your VM." 
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Duration (Hours)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource SecondaryButton}" Content="−" FontSize="20"
+                                Width="48" Height="48" Padding="0"
+                                Command="{Binding DecreaseDurationCommand}"/>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DurationHours}" FontSize="36" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="hours" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="+" FontSize="20"
+                                Width="48" Height="48" Padding="0"
+                                Command="{Binding IncreaseDurationCommand}"/>
+                    </Grid>
+                    <!-- Subtotal -->
+                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,16,0,16"/>
+                    <Grid>
+                        <TextBlock Text="Subtotal:" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock HorizontalAlignment="Right" FontSize="24" FontWeight="Bold">
+                            <Run Text="{Binding Subtotal, Mode=OneWay, StringFormat='${0:F2}'}" Foreground="{StaticResource AccentGreenBrush}"/>
+                        </TextBlock>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Game Pre-installation -->
+            <Border Padding="24" CornerRadius="12" Margin="0,0,0,24"
+                    Background="{StaticResource BgCardBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="PRE-INSTALL GAMES (OPTIONAL)" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,16"/>
+                    <TextBlock Text="Select games to have pre-installed on your VM" FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+                    <ItemsControl ItemsSource="{Binding AvailableGames}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,8" Margin="0,0,0,4" CornerRadius="6"
+                                        Background="{StaticResource BgInputBrush}">
+                                    <CheckBox IsChecked="{Binding IsSelected}" Style="{StaticResource DarkCheckBox}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding GameName}" FontSize="13"
+                                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding Genre}" FontSize="11"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Payment Method -->
+            <Border Padding="24" CornerRadius="12" Margin="0,0,0,24"
+                    Background="{StaticResource BgCardBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="PAYMENT METHOD" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,16"/>
+                    <ComboBox Style="{StaticResource DarkComboBox}"
+                              ItemsSource="{Binding PaymentMethods}"
+                              SelectedItem="{Binding PaymentMethod}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Error / Success -->
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource AccentRedBrush}"
+                       FontSize="14" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}"/>
+            <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource AccentGreenBrush}"
+                       FontSize="14" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibility}}"/>
+
+            <!-- Confirm Button -->
+            <Button Style="{StaticResource PrimaryButton}" Content="💳 CONFIRM &amp; PAY"
+                    HorizontalAlignment="Stretch" Padding="20,14" FontSize="16"
+                    Command="{Binding ConfirmRentalCommand}" Margin="0,0,0,16"/>
+
+            <TextBlock Text="Processing payment..." FontSize="14" HorizontalAlignment="Center"
+                       Foreground="{StaticResource AccentCyanBrush}"
+                       Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

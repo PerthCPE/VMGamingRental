@@ -1,0 +1,23 @@
+<Application x:Class="VMGamingRental.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:VMGamingRental.Helpers"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DarkGamingTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Global Converters -->
+            <helpers:BoolToVisibilityConverter x:Key="BoolToVis"/>
+            <helpers:StatusToColorConverter x:Key="StatusToColor"/>
+            <helpers:CurrencyConverter x:Key="Currency"/>
+            <helpers:DateTimeFormatConverter x:Key="DateTimeFormat"/>
+            <helpers:StringToVisibilityConverter x:Key="StringToVisibility"/>
+            <helpers:TabVisibilityConverter x:Key="TabVisibility"/>
+            <helpers:ActiveNavConverter x:Key="ActiveNavConverter"/>
+            <helpers:MultiValueToArrayConverter x:Key="MultiValueToArray"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
